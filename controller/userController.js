@@ -4,20 +4,24 @@ const Post = require("../models/userModel");
 const homePage = (req, res) =>
   Post.find()
     .sort({ createdAt: -1 })
-    .populate("comments", "_id body")
+    .populate("comments", "_id body authorName")
     .then((data) =>
       res.render("homePage", {
         posts: data,
         error: "",
+        user: req.user || null,
       })
     )
     .catch((err) => {
       console.log(err);
-      res.render("homePage", { posts: [], error: "" });
+      res.render("homePage", { posts: [], error: "", user: req.user || null });
     });
 
 const addPost = (req, res) =>
-  Post.create({ post: req.body.post })
+  Post.create({
+    post: req.body.post,
+    authorName: req.user.name,
+  })
     .then(() => res.redirect("/"))
     .catch((err) => {
       console.log(err);
@@ -41,6 +45,7 @@ const addComment = (req, res) => {
     let commentData = {
       ...req.body,
       post: postId,
+      authorName: req.user.name,
     };
 
     let newComment = new commentModel(commentData);

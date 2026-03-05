@@ -8,10 +8,17 @@ const postSchema = new mongoose.Schema(
       minlength: [25, "Post should be minimum 25 characters"]
     },
 
-    comments: [{
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Comment"
-    }]
+    authorName: {
+      type: String,
+      required: true
+    },
+
+    comments: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Comment"
+      }
+    ]
   },
   { timestamps: true }
 );

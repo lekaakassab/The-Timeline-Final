@@ -4,13 +4,17 @@ const commentSchema = new mongoose.Schema(
   {
     body: {
       type: String,
-      required: true,
-      minlength: 25
+      required: true
     },
+
+    authorName: {
+      type: String,
+      required: true
+    },
+
     post: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Post",
-      required: true
+      ref: "Post"
     }
   },
   { timestamps: true }

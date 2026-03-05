@@ -8,53 +8,80 @@
 
 <h1>Timeline</h1>
 
-<form method="POST" action="/posts">
-  <textarea name="post" rows="4" cols="40" placeholder="Write your post..."></textarea>
-  <br>
-  <button type="submit">Add Post</button>
-</form>
+<div>
+  <% if (user) { %>
+    <p>Welcome <strong><%= user.name %></strong></p>
+    <a href="/logout">Log out</a>
+  <% } else { %>
+    <a href="/login">Login / Register</a>
+  <% } %>
+</div>
 
 <hr>
+
+<% if (user) { %>
+  <form method="POST" action="/posts">
+    <textarea name="post" rows="4" cols="40" placeholder="Write your post..."></textarea>
+    <br>
+    <button type="submit">Add Post</button>
+  </form>
+  <hr>
+<% } %>
 
 <% posts.forEach(function(p){ %>
 
   <p><strong>Date:</strong> <%= new Date(p.createdAt).toDateString() %></p>
 
+  <% if (p.authorName) { %>
+    <p><strong>By:</strong> <%= p.authorName %></p>
+  <% } %>
+
   <p><%= p.post %></p>
 
-  <form method="POST" action="/posts/<%= p._id %>/update">
-    <textarea name="post" rows="3" cols="40"><%= p.post %></textarea>
-    <br>
-    <button type="submit">Update</button>
-  </form>
+  <% if (user) { %>
+    <form method="POST" action="/posts/<%= p._id %>/update">
+      <textarea name="post" rows="3" cols="40"><%= p.post %></textarea>
+      <br>
+      <button type="submit">Update</button>
+    </form>
 
-  <form method="POST" action="/posts/<%= p._id %>/delete">
-    <button type="submit">Delete</button>
-  </form>
+    <form method="POST" action="/posts/<%= p._id %>/delete">
+      <button type="submit">Delete</button>
+    </form>
+  <% } %>
 
   <hr>
-  <div class="comments-form">
-    <form method="post" action="/post/add/new-comment/<%= p._id %>">
-      <input type="text" placeholder="comment......." autocomplete="off" name="body">
-      <input type="hidden" value="">
-      <button>Add comment</button>
-    </form>
-  </div>
+
+  <% if (user) { %>
+    <div class="comments-form">
+      <form method="post" action="/post/add/new-comment/<%= p._id %>">
+        <input type="text" placeholder="comment......." autocomplete="off" name="body">
+        <button>Add comment</button>
+      </form>
+    </div>
+  <% } %>
 
   <div class="comments-container">
     <% if (p.comments.length > 0) { %>
       <% p.comments.forEach(function(c){ %>
         <div class="comment-section">
+          <% if (c.authorName) { %>
+            <p><strong><%= c.authorName %>:</strong></p>
+          <% } %>
+
           <h4><%= c.body %></h4>
 
-          <form method="POST" action="/comments/<%= c._id %>/delete">
-            <button type="submit">Delete</button>
-          </form>
-
+          <% if (user) { %>
+            <form method="POST" action="/comments/<%= c._id %>/delete">
+              <button type="submit">Delete</button>
+            </form>
+          <% } %>
         </div>
       <% }); %>
     <% } %>
   </div>
+
+  <hr>
 
 <% }); %>
 
